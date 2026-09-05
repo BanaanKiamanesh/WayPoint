@@ -867,6 +867,30 @@ body {
   pointer-events: none;
 }
 
+.launchPointMarker {
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border: none;
+  overflow: visible;
+}
+
+.launchPointMarkerInner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #ff9800;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: move;
+}
+
 .topbar {
   position: absolute;
   top: 12px;

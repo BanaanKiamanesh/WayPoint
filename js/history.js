@@ -105,6 +105,26 @@ function ApplySnapshot(State) {
     State.settings && State.settings.missionFinishAction
       ? NormalizeMissionFinishAction(State.settings.missionFinishAction) || "hover"
       : "hover";
+  SettingsState.rthHeight =
+    State.settings && Number.isFinite(State.settings.rthHeight)
+      ? State.settings.rthHeight
+      : 100;
+  SettingsState.safeTakeoffHeight =
+    State.settings && Number.isFinite(State.settings.safeTakeoffHeight)
+      ? State.settings.safeTakeoffHeight
+      : 20;
+  SettingsState.rcLostAction =
+    State.settings && State.settings.rcLostAction
+      ? NormalizeRcLostAction(State.settings.rcLostAction) || "hover"
+      : "hover";
+  SettingsState.zoomBaseFocalLength =
+    State.settings && Number.isFinite(State.settings.zoomBaseFocalLength)
+      ? State.settings.zoomBaseFocalLength
+      : null;
+  SettingsState.droneEnumValue =
+    State.settings && State.settings.droneEnumValue
+      ? NormalizeDroneEnumValue(State.settings.droneEnumValue) || 77
+      : 77;
 
   if (UnitRadios && UnitRadios.length) {
     UnitRadios.forEach((El) => {
@@ -131,6 +151,27 @@ function ApplySnapshot(State) {
   }
   if (MissionFinishSelect) {
     MissionFinishSelect.value = SettingsState.missionFinishAction;
+  }
+  if (RthHeightInput) {
+    RthHeightInput.value = Number.isFinite(SettingsState.rthHeight)
+      ? String(SettingsState.rthHeight)
+      : "";
+  }
+  if (SafeTakeoffHeightInput) {
+    SafeTakeoffHeightInput.value = Number.isFinite(SettingsState.safeTakeoffHeight)
+      ? String(SettingsState.safeTakeoffHeight)
+      : "";
+  }
+  if (RcLostActionSelect) {
+    RcLostActionSelect.value = SettingsState.rcLostAction;
+  }
+  if (ZoomBaseFocalLengthInput) {
+    ZoomBaseFocalLengthInput.value = Number.isFinite(SettingsState.zoomBaseFocalLength)
+      ? String(SettingsState.zoomBaseFocalLength)
+      : "";
+  }
+  if (DroneModelSelect) {
+    DroneModelSelect.value = String(SettingsState.droneEnumValue);
   }
 
   if (ShapeSpacingInput && State.shapeSpacingValue !== null) {

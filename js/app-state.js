@@ -257,6 +257,11 @@ const TerrainCorrectionToggle = document.getElementById("TerrainCorrectionToggle
 const TerrainTargetInput = document.getElementById("TerrainTargetInput");
 const TerrainMaxAltInput = document.getElementById("TerrainMaxAltInput");
 const MissionFinishSelect = document.getElementById("MissionFinishSelect");
+const RthHeightInput = document.getElementById("RthHeightInput");
+const SafeTakeoffHeightInput = document.getElementById("SafeTakeoffHeightInput");
+const RcLostActionSelect = document.getElementById("RcLostActionSelect");
+const ZoomBaseFocalLengthInput = document.getElementById("ZoomBaseFocalLengthInput");
+const DroneModelSelect = document.getElementById("DroneModelSelect");
 const ConfirmShapeBtn = document.getElementById("ConfirmShapeBtn");
 const LeftControlsWrap = document.getElementById("LeftControls");
 const ToggleWaypointsBtn = document.getElementById("ToggleWaypointsBtn");
@@ -329,6 +334,11 @@ const SettingsState = {
   terrainTargetAgl: DEFAULT_ALT,
   terrainMaxAlt: null,
   missionFinishAction: "hover",
+  rthHeight: 100,
+  safeTakeoffHeight: 20,
+  rcLostAction: "hover",
+  zoomBaseFocalLength: null,
+  droneEnumValue: 77,
 };
 const METERS_PER_FOOT = 0.3048;
 const ELLIPSE_STYLE = {

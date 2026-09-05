@@ -1057,6 +1057,22 @@ function ApplyUnitConversion(prevUnits, nextUnits) {
   if (Number.isFinite(SettingsState.terrainMaxAlt)) {
     SettingsState.terrainMaxAlt = distVal(SettingsState.terrainMaxAlt);
   }
+  if (Number.isFinite(SettingsState.rthHeight)) {
+    SettingsState.rthHeight = distVal(SettingsState.rthHeight);
+  }
+  if (Number.isFinite(SettingsState.safeTakeoffHeight)) {
+    SettingsState.safeTakeoffHeight = distVal(SettingsState.safeTakeoffHeight);
+  }
+  if (RthHeightInput) {
+    RthHeightInput.value = Number.isFinite(SettingsState.rthHeight)
+      ? String(SettingsState.rthHeight)
+      : "";
+  }
+  if (SafeTakeoffHeightInput) {
+    SafeTakeoffHeightInput.value = Number.isFinite(SettingsState.safeTakeoffHeight)
+      ? String(SettingsState.safeTakeoffHeight)
+      : "";
+  }
 }
 
 // Settings: global altitude/speed
@@ -1112,6 +1128,67 @@ if (MissionFinishSelect) {
     SettingsState.missionFinishAction =
       NormalizeMissionFinishAction(Ev.target.value) || "hover";
     MissionFinishSelect.value = SettingsState.missionFinishAction;
+    PushHistory();
+  });
+}
+
+if (RthHeightInput) {
+  RthHeightInput.value = SettingsState.rthHeight;
+  RthHeightInput.addEventListener("change", (Ev) => {
+    const ValNum = parseFloat(Ev.target.value);
+    if (Number.isFinite(ValNum)) {
+      SettingsState.rthHeight = ValNum;
+      PushHistory();
+    }
+  });
+}
+
+if (SafeTakeoffHeightInput) {
+  SafeTakeoffHeightInput.value = SettingsState.safeTakeoffHeight;
+  SafeTakeoffHeightInput.addEventListener("change", (Ev) => {
+    const ValNum = parseFloat(Ev.target.value);
+    if (Number.isFinite(ValNum)) {
+      SettingsState.safeTakeoffHeight = ValNum;
+      PushHistory();
+    }
+  });
+}
+
+if (RcLostActionSelect) {
+  SettingsState.rcLostAction = NormalizeRcLostAction(SettingsState.rcLostAction) || "hover";
+  RcLostActionSelect.value = SettingsState.rcLostAction;
+  RcLostActionSelect.addEventListener("change", (Ev) => {
+    SettingsState.rcLostAction = NormalizeRcLostAction(Ev.target.value) || "hover";
+    RcLostActionSelect.value = SettingsState.rcLostAction;
+    PushHistory();
+  });
+}
+
+if (ZoomBaseFocalLengthInput) {
+  ZoomBaseFocalLengthInput.value = Number.isFinite(SettingsState.zoomBaseFocalLength)
+    ? String(SettingsState.zoomBaseFocalLength)
+    : "";
+  ZoomBaseFocalLengthInput.addEventListener("change", (Ev) => {
+    const raw = String(Ev.target.value || "").trim();
+    if (raw === "") {
+      SettingsState.zoomBaseFocalLength = null;
+      PushHistory();
+      return;
+    }
+    const ValNum = parseFloat(raw);
+    if (Number.isFinite(ValNum) && ValNum > 0) {
+      SettingsState.zoomBaseFocalLength = ValNum;
+      PushHistory();
+    }
+  });
+}
+
+if (DroneModelSelect) {
+  SettingsState.droneEnumValue = NormalizeDroneEnumValue(SettingsState.droneEnumValue) || 77;
+  DroneModelSelect.value = String(SettingsState.droneEnumValue);
+  DroneModelSelect.addEventListener("change", (Ev) => {
+    SettingsState.droneEnumValue = NormalizeDroneEnumValue(Ev.target.value) || 77;
+    DroneModelSelect.value = String(SettingsState.droneEnumValue);
     PushHistory();
   });
 }

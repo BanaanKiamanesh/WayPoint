@@ -384,7 +384,7 @@ function ApplyBatchEditToSelected() {
       Wp.UseGlobalSpeed = false;
     }
     if (headingVal !== null) {
-      const clamped = Math.max(0, Math.min(360, headingVal));
+      const clamped = Math.max(-180, Math.min(180, headingVal));
       Wp.Heading = clamped;
     }
     if (gimbalVal !== null) {

@@ -160,6 +160,33 @@ function GetMissionFinishActionValue() {
   return NormalizeMissionFinishAction(SettingsState.missionFinishAction) || "hover";
 }
 
+function NormalizeRcLostAction(Value) {
+  if (Value === null || Value === undefined) return null;
+  const raw = String(Value).trim();
+  if (!raw) return null;
+  const clean = raw.toLowerCase().replace(/[^a-z]/g, "");
+  if (clean === "continue" || clean === "gocontinue") return "continue";
+  if (clean === "hover") return "hover";
+  if (clean === "goback" || clean === "gohome" || clean === "returnhome") return "goBack";
+  if (clean === "landing" || clean === "land") return "landing";
+  return null;
+}
+
+function GetRcLostActionValue() {
+  return NormalizeRcLostAction(SettingsState.rcLostAction) || "hover";
+}
+
+const KNOWN_DRONE_ENUM_VALUES = [77, 68];
+
+function NormalizeDroneEnumValue(Value) {
+  const num = parseInt(Value, 10);
+  return KNOWN_DRONE_ENUM_VALUES.includes(num) ? num : null;
+}
+
+function GetDroneEnumValue() {
+  return NormalizeDroneEnumValue(SettingsState.droneEnumValue) || 77;
+}
+
 function UpdateDistanceLabels() {
   const UnitLabel = GetDistanceUnitLabel();
   const SpacingLabel = document.querySelector('label[for="ShapeSpacingInput"]');
@@ -178,6 +205,20 @@ function UpdateDistanceLabels() {
   if (AltLabel) {
     AltLabel.textContent = "Global altitude (" + UnitLabel + ")";
   }
+  [
+    { id: "RthHeightInput", label: "RTH height", minMeters: 2, step: "1" },
+    { id: "SafeTakeoffHeightInput", label: "Safe takeoff height", minMeters: 1.2, step: "0.1" },
+  ].forEach(({ id, label, minMeters, step }) => {
+    const Label = document.querySelector('label[for="' + id + '"]');
+    if (Label) Label.textContent = label + " (" + UnitLabel + ")";
+    const Input = document.getElementById(id);
+    if (Input) {
+      Input.min = String(RoundNumber(ConvertMetersToDistance(minMeters), 3));
+      Input.max = String(RoundNumber(ConvertMetersToDistance(1500), 3));
+      // Converted feet values need not land on a whole-meter step.
+      Input.step = SettingsState.units === "imperial" ? "any" : step;
+    }
+  });
   const SpeedLabel = document.querySelector('label[for="GlobalSpeedInput"]');
   if (SpeedLabel) {
     const speedUnit = SettingsState.units === "imperial" ? "mph" : "m/s";

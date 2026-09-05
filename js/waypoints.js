@@ -239,39 +239,55 @@ function getDisplayPathLatLngs() {
 }
 
 function buildCurvedPathLatLngs() {
-  const coords = Waypoints.map((Wp) => [Wp.Lon, Wp.Lat]);
-  if (coords.length < 2) return Waypoints.map((Wp) => [Wp.Lat, Wp.Lon]);
-  const baseLine = turf.lineString(coords);
-  const curvedLine =
-    typeof turf.bezierSpline === "function"
-      ? turf.bezierSpline(baseLine, { sharpness: CURVE_SHARPNESS })
-      : baseLine;
-  const curvedCoords = curvedLine && curvedLine.geometry && curvedLine.geometry.coordinates;
-  if (!curvedCoords || curvedCoords.length < 2) {
-    return Waypoints.map((Wp) => [Wp.Lat, Wp.Lon]);
-  }
-
-  const lengthKm = turf.length(curvedLine, { units: "kilometers" });
-  const lengthM = lengthKm * 1000;
-  if (!Number.isFinite(lengthM) || lengthM <= 0) {
-    return curvedCoords.map((coord) => [coord[1], coord[0]]);
-  }
-
-  const rawPoints = Math.ceil(lengthM / CURVE_SAMPLE_SPACING_M);
-  const points = Math.min(
-    CURVE_SAMPLE_MAX_POINTS,
-    Math.max(CURVE_SAMPLE_MIN_POINTS, rawPoints)
-  );
-  const out = [];
-  for (let i = 0; i <= points; i += 1) {
-    const distKm = (lengthKm * i) / points;
-    const pt = turf.along(curvedLine, distKm, { units: "kilometers" });
-    if (pt && pt.geometry && pt.geometry.coordinates) {
-      const coord = pt.geometry.coordinates;
-      out.push([coord[1], coord[0]]);
+  const straightFallback = () => Waypoints.map((Wp) => [Wp.Lat, Wp.Lon]);
+  // turf.bezierSpline can throw or produce NaN geometry on duplicate/near-duplicate consecutive points
+  const coords = [];
+  Waypoints.forEach((Wp) => {
+    const prev = coords[coords.length - 1];
+    if (prev && Math.abs(prev[0] - Wp.Lon) < 1e-9 && Math.abs(prev[1] - Wp.Lat) < 1e-9) {
+      return;
     }
+    coords.push([Wp.Lon, Wp.Lat]);
+  });
+  if (coords.length < 2) return straightFallback();
+
+  try {
+    const baseLine = turf.lineString(coords);
+    const curvedLine =
+      typeof turf.bezierSpline === "function"
+        ? turf.bezierSpline(baseLine, { sharpness: CURVE_SHARPNESS })
+        : baseLine;
+    const curvedCoords = curvedLine && curvedLine.geometry && curvedLine.geometry.coordinates;
+    if (!curvedCoords || curvedCoords.length < 2) {
+      return straightFallback();
+    }
+
+    const lengthKm = turf.length(curvedLine, { units: "kilometers" });
+    const lengthM = lengthKm * 1000;
+    if (!Number.isFinite(lengthM) || lengthM <= 0) {
+      return curvedCoords.map((coord) => [coord[1], coord[0]]);
+    }
+
+    const rawPoints = Math.ceil(lengthM / CURVE_SAMPLE_SPACING_M);
+    const points = Math.min(
+      CURVE_SAMPLE_MAX_POINTS,
+      Math.max(CURVE_SAMPLE_MIN_POINTS, rawPoints)
+    );
+    const out = [];
+    for (let i = 0; i <= points; i += 1) {
+      const distKm = (lengthKm * i) / points;
+      const pt = turf.along(curvedLine, distKm, { units: "kilometers" });
+      if (pt && pt.geometry && pt.geometry.coordinates) {
+        const coord = pt.geometry.coordinates;
+        out.push([coord[1], coord[0]]);
+      }
+    }
+    if (out.length < 2) return straightFallback();
+    return out;
+  } catch (Err) {
+    console.error("Curved path render failed, falling back to straight line", Err);
+    return straightFallback();
   }
-  return out;
 }
 
 function FieldLabel(Key) {
@@ -781,7 +797,7 @@ function RenderWaypointList() {
     [
       { key: "Alt", step: "1", min: undefined, max: undefined, useKey: "UseGlobalAlt" },
       { key: "Speed", step: "0.5", min: undefined, max: undefined, useKey: "UseGlobalSpeed" },
-      { key: "Heading", step: "1", min: 0, max: 360, useKey: null },
+      { key: "Heading", step: "1", min: -180, max: 180, useKey: null, allowEmpty: true, placeholder: "Follow route" },
       { key: "Gimbal", step: "1", min: -90, max: 90, useKey: null },
       { key: "GimbalRoll", step: "1", min: -90, max: 90, useKey: null },
       { key: "Hover", step: "1", min: 0, max: undefined, useKey: null },
@@ -876,6 +892,7 @@ function RenderWaypointList() {
         if (Field.allowEmpty && raw === "") {
           Wp[Field.key] = null;
           RenderWaypointList();
+          if (Field.key === "Heading") RefreshMarkers();
           PushHistory();
           return;
         }

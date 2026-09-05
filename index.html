@@ -296,7 +296,7 @@
             </div>
             <div class="settingsRow inlineRow">
               <label class="settingsLabel" for="BatchHeadingInput">Heading (deg)</label>
-              <input id="BatchHeadingInput" type="number" min="0" max="360" step="1" placeholder="-" />
+              <input id="BatchHeadingInput" type="number" min="-180" max="180" step="1" placeholder="-" />
             </div>
             <div class="settingsRow inlineRow">
               <label class="settingsLabel" for="BatchGimbalInput">Gimbal (deg)</label>
@@ -401,6 +401,33 @@
                 <option value="autoLand">Land</option>
               </select>
             </div>
+            <div class="settingsRow inlineRow">
+              <label class="settingsLabel" for="RthHeightInput">RTH height (m)</label>
+              <input id="RthHeightInput" type="number" min="2" max="1500" step="1" value="100" />
+            </div>
+            <div class="settingsRow inlineRow">
+              <label class="settingsLabel" for="SafeTakeoffHeightInput">Safe takeoff height (m)</label>
+              <input id="SafeTakeoffHeightInput" type="number" min="1.2" max="1500" step="0.1" value="20" />
+            </div>
+            <div class="settingsRow inlineRow">
+              <label class="settingsLabel" for="RcLostActionSelect">If RC signal is lost</label>
+              <select id="RcLostActionSelect">
+                <option value="continue">Continue mission</option>
+                <option value="hover" selected>Hover</option>
+                <option value="goBack">Return to home</option>
+                <option value="landing">Land</option>
+              </select>
+            </div>
+            <div class="settingsRow inlineRow">
+              <label class="settingsLabel" for="DroneModelSelect">Drone model</label>
+              <select id="DroneModelSelect">
+                <option value="77" selected>Mavic 3 Enterprise series (default)</option>
+                <option value="68">DJI Mini 5 Pro</option>
+              </select>
+            </div>
+            <div class="settingsHint">
+              DJI only publishes official drone codes for enterprise models. The Mini 5 Pro value is best-effort, based on a user-supplied export, and may not be accurate.
+            </div>
           </div>
         </div>
       </div>
@@ -426,6 +453,13 @@
                 <option value="curved">Curved</option>
                 <option value="straight" selected>Straight</option>
               </select>
+            </div>
+            <div class="settingsRow inlineRow">
+              <label class="settingsLabel" for="ZoomBaseFocalLengthInput">Zoom base focal length (mm)</label>
+              <input id="ZoomBaseFocalLengthInput" type="number" min="1" step="0.1" placeholder="optional" />
+            </div>
+            <div class="settingsHint">
+              Needed to export each waypoint's Zoom (x) as a DJI zoom action (focalLength = base &times; zoom). Leave blank to skip zoom actions.
             </div>
             <div class="settingsRow buttonRow">
               <button id="ExportNowBtn" type="button" class="toolButton">Download</button>
